@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.key
+*.key.pem
+*.p12
+*.pfx
+
+# Certificates and PKI data
+*.csr
+*.srl
+private/
+secrets/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
