@@ -1,0 +1,107 @@
+{
+  "standard_root_ca": {
+    "subject": {
+      "C": "PL",
+      "ST": "Malopolskie",
+      "L": "Krakow",
+      "O": "PKI Lab",
+      "OU": "Root Certification Authority",
+      "CN": "PKI Lab Root CA"
+    },
+    "extensions": {
+      "basic_constraints": {
+        "ca": true,
+        "path_length": 1,
+        "critical": true
+      },
+      "key_usage": {
+        "digital_signature": false,
+        "content_commitment": false,
+        "key_encipherment": false,
+        "data_encipherment": false,
+        "key_agreement": false,
+        "key_cert_sign": true,
+        "crl_sign": true,
+        "encipher_only": false,
+        "decipher_only": false,
+        "critical": true
+      }
+    }
+  },
+
+  "unlimited_path_root_ca": {
+    "subject": {
+      "C": "DE",
+      "O": "Example Security",
+      "CN": "Example Root CA"
+    },
+    "extensions": {
+      "basic_constraints": {
+        "ca": true,
+        "path_length": null,
+        "critical": true
+      },
+      "key_usage": {
+        "digital_signature": false,
+        "content_commitment": false,
+        "key_encipherment": false,
+        "data_encipherment": false,
+        "key_agreement": false,
+        "key_cert_sign": true,
+        "crl_sign": true,
+        "critical": true
+      }
+    }
+  },
+
+  "infrastructure_root_ca": {
+    "subject": {
+      "C": "US",
+      "ST": "California",
+      "L": "San Francisco",
+      "O": "Example Corporation",
+      "OU": "Infrastructure Security",
+      "CN": "Example Infrastructure Root CA"
+    },
+    "extensions": {
+      "basic_constraints": {
+        "ca": true,
+        "path_length": 2,
+        "critical": true
+      },
+      "key_usage": {
+        "digital_signature": true,
+        "content_commitment": false,
+        "key_encipherment": false,
+        "data_encipherment": false,
+        "key_agreement": false,
+        "key_cert_sign": true,
+        "crl_sign": true,
+        "critical": true
+      }
+    }
+  },
+
+  "minimal_root_ca": {
+    "subject": {
+      "CN": "Minimal Root CA"
+    },
+    "extensions": {
+      "basic_constraints": {
+        "ca": true,
+        "path_length": 0,
+        "critical": true
+      },
+      "key_usage": {
+        "digital_signature": false,
+        "content_commitment": false,
+        "key_encipherment": false,
+        "data_encipherment": false,
+        "key_agreement": false,
+        "key_cert_sign": true,
+        "crl_sign": true,
+        "critical": true
+      }
+    }
+  }
+}
