@@ -1,7 +1,7 @@
-from app.certificates.csr_builder import generate_csr, subject_oid_mapping, extension_oid_mapping
+from app.certificates.csr_builder import generate_csr
+from app.x509_utils import subject_oid_mapping
 from app.certificates.key_generator import generate_rsa_key 
 from cryptography import x509
-from cryptography.x509.oid import NameOID
 
 subject = {
     "C": "PL",
@@ -13,7 +13,8 @@ subject = {
 
 extensions = {
     "san": {
-        "values": ["server.example.com"],
+        "dns_names": ["server.example.com"],
+        "ip_addresses": [],
         "critical": False
     },
     "key_usage": {
@@ -42,8 +43,8 @@ def test_csr_san_extension():
     csr = generate_csr(key, subject, extensions)
     csr_san_extension = csr.extensions.get_extension_for_class(x509.SubjectAlternativeName)
     dns_names = csr_san_extension.value.get_values_for_type(x509.DNSName)
-    assert len(dns_names) == len(extensions["san"]["values"])
-    assert set(dns_names) == set(extensions["san"]["values"])
+    assert len(dns_names) == len(extensions["san"]["dns_names"])
+    assert set(dns_names) == set(extensions["san"]["dns_names"])
     assert csr_san_extension.critical == extensions["san"]["critical"]
 
 def test_csr_key_usage_extension():

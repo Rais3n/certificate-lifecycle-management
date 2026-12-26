@@ -1,5 +1,6 @@
 from cryptography import x509
-from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
+from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID, ExtensionOID
+import ipaddress
 
 subject_oid_mapping = {
     "C": NameOID.COUNTRY_NAME,
@@ -8,6 +9,20 @@ subject_oid_mapping = {
     "O": NameOID.ORGANIZATION_NAME,
     "OU": NameOID.ORGANIZATIONAL_UNIT_NAME,
     "CN": NameOID.COMMON_NAME
+}
+
+extension_oid_mapping = {
+    "san": ExtensionOID.SUBJECT_ALTERNATIVE_NAME,
+    "key_usage": ExtensionOID.KEY_USAGE,
+    "extended_key_usage": ExtensionOID.EXTENDED_KEY_USAGE,
+    "basic_constraints": ExtensionOID.BASIC_CONSTRAINTS
+}
+
+extension_name_mapping = {
+    ExtensionOID.BASIC_CONSTRAINTS: "basic_constraints",
+    ExtensionOID.KEY_USAGE: "key_usage",
+    ExtensionOID.EXTENDED_KEY_USAGE: "extended_key_usage",
+    ExtensionOID.SUBJECT_ALTERNATIVE_NAME: "san"
 }
 
 extended_key_usage_oid_mapping = {
@@ -29,13 +44,13 @@ def build_basic_constraints(basic_constraints: dict):
     return x509.BasicConstraints(ca, path_length), basic_constraints["critical"]
 
 def build_key_usage(key_usage: dict):
-    digital_signature = key_usage["digital_signature"]
-    content_commitment = key_usage["content_commitment"]
-    key_encipherment = key_usage["key_encipherment"]
-    data_encipherment = key_usage["data_encipherment"]
-    key_cert_sign = key_usage["key_cert_sign"]
-    crl_sign = key_usage["crl_sign"]
-    key_agreement = key_usage["key_agreement"]
+    digital_signature = key_usage.get("digital_signature", False)
+    content_commitment = key_usage.get("content_commitment", False)
+    key_encipherment = key_usage.get("key_encipherment", False)
+    data_encipherment = key_usage.get("data_encipherment", False)
+    key_cert_sign = key_usage.get("key_cert_sign", False)
+    crl_sign = key_usage.get("crl_sign", False)
+    key_agreement = key_usage.get("key_agreement", False)
     encipher_only = key_usage.get("encipher_only", False)
     decipher_only = key_usage.get("decipher_only", False)
     validate_key_agreement(key_agreement, encipher_only, decipher_only)
@@ -75,12 +90,17 @@ def build_extended_key_usage(extended_key_usage):
 
     return x509.ExtendedKeyUsage(eku_oid_list), extended_key_usage["critical"]
 
-def build_san(san: dict): #add IP address
-    dns_names = []
-    for item in san["dns_names"]:
-        dns_names.append(x509.DNSName(item))
+def build_san(san: dict):
+    general_names = []
+    for item in san.get("dns_names", []):
+        general_names.append(x509.DNSName(item))
     
-    return x509.SubjectAlternativeName(dns_names), san["critical"]
+    for item in san.get("ip_addresses", []):
+        general_names.append(
+            x509.IPAddress(ipaddress.ip_address(item))
+        )
+
+    return x509.SubjectAlternativeName(general_names), san["critical"]
 
 def build_ski(ski: dict):
     return x509.SubjectKeyIdentifier.from_public_key(ski["public_key"]), False
@@ -97,7 +117,22 @@ extension_handlers = {
     "aki": build_aki
 }
 
-def add_extension(extension: dict):
-        key = next(iter(extension))
+extension_handlers_by_oid = {
+    ExtensionOID.BASIC_CONSTRAINTS: build_basic_constraints,
+    ExtensionOID.KEY_USAGE: build_key_usage,
+    ExtensionOID.EXTENDED_KEY_USAGE: build_extended_key_usage,
+    ExtensionOID.SUBJECT_ALTERNATIVE_NAME: build_san,
+    ExtensionOID.SUBJECT_KEY_IDENTIFIER: build_ski,
+    ExtensionOID.AUTHORITY_KEY_IDENTIFIER: build_aki
+}
+
+def add_extensions(extensions: dict, builder):
+    for key, value in extensions.items():
         handler = extension_handlers[key]
-        return handler(extension[key])
+        extension, critical = handler(value)
+        builder = builder.add_extension(extension, critical)
+
+    return builder
+
+def add_subject(subject: dict, builder):
+    return builder.subject_name(serialize_subject(subject))
