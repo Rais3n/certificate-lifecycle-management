@@ -1,0 +1,738 @@
+{
+    "cases": {
+        "basic_constraints_valid_non_ca": {
+            "area": "basic_constraints",
+            "basic_constraints": {
+                "ca": false,
+                "path_length": null
+            },
+            "policy": {
+                "allowed": {
+                    "ca": false,
+                    "max_path_length": null
+                }
+            },
+            "expected": true
+        },
+        "basic_constraints_reject_ca": {
+            "area": "basic_constraints",
+            "basic_constraints": {
+                "ca": true,
+                "path_length": 0
+            },
+            "policy": {
+                "allowed": {
+                    "ca": false,
+                    "max_path_length": null
+                }
+            },
+            "expected": false
+        },
+        "basic_constraints_reject_excessive_path_length": {
+            "area": "basic_constraints",
+            "basic_constraints": {
+                "ca": true,
+                "path_length": 2
+            },
+            "policy": {
+                "allowed": {
+                    "ca": true,
+                    "max_path_length": 1
+                }
+            },
+            "expected": false
+        },
+        "key_usage_valid": {
+            "area": "key_usage",
+            "key_usage": {
+                "digital_signature": true,
+                "content_commitment": false,
+                "key_encipherment": true,
+                "data_encipherment": false,
+                "key_cert_sign": false,
+                "crl_sign": false,
+                "key_agreement": false
+            },
+            "policy": {
+                "allowed": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false
+                }
+            },
+            "expected": true
+        },
+        "key_usage_reject_key_cert_sign": {
+            "area": "key_usage",
+            "key_usage": {
+                "digital_signature": true,
+                "content_commitment": false,
+                "key_encipherment": true,
+                "data_encipherment": false,
+                "key_cert_sign": true,
+                "crl_sign": false,
+                "key_agreement": false
+            },
+            "policy": {
+                "allowed": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false
+                }
+            },
+            "expected": false
+        },
+        "key_usage_all_false": {
+            "area": "key_usage",
+            "key_usage": {
+                "digital_signature": false,
+                "content_commitment": false,
+                "key_encipherment": false,
+                "data_encipherment": false,
+                "key_cert_sign": false,
+                "crl_sign": false,
+                "key_agreement": false
+            },
+            "policy": {
+                "allowed": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false
+                }
+            },
+            "expected": true
+        },
+        "key_usage_key_agreement_encipher_only": {
+            "area": "key_usage",
+            "key_usage": {
+                "digital_signature": true,
+                "content_commitment": false,
+                "key_encipherment": false,
+                "data_encipherment": false,
+                "key_cert_sign": false,
+                "crl_sign": false,
+                "key_agreement": true,
+                "encipher_only": true,
+                "decipher_only": false
+            },
+            "policy": {
+                "allowed": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false
+                }
+            },
+            "expected": false
+        },
+        "key_usage_key_agreement_decipher_only": {
+            "area": "key_usage",
+            "key_usage": {
+                "digital_signature": true,
+                "content_commitment": false,
+                "key_encipherment": false,
+                "data_encipherment": false,
+                "key_cert_sign": false,
+                "crl_sign": false,
+                "key_agreement": true,
+                "encipher_only": false,
+                "decipher_only": true
+            },
+            "policy": {
+                "allowed": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false
+                }
+            },
+            "expected": false
+        },
+        "eku_valid_server_auth": {
+            "area": "extended_key_usage",
+            "extended_key_usage": [
+                "server_auth"
+            ],
+            "policy": {
+                "allowed": [
+                    "server_auth",
+                    "client_auth"
+                ]
+            },
+            "expected": true
+        },
+        "eku_valid_client_auth": {
+            "area": "extended_key_usage",
+            "extended_key_usage": [
+                "client_auth"
+            ],
+            "policy": {
+                "allowed": [
+                    "server_auth",
+                    "client_auth"
+                ]
+            },
+            "expected": true
+        },
+        "eku_reject_code_signing": {
+            "area": "extended_key_usage",
+            "extended_key_usage": [
+                "code_signing"
+            ],
+            "policy": {
+                "allowed": [
+                    "server_auth",
+                    "client_auth"
+                ]
+            },
+            "expected": false
+        },
+        "san_valid_single_dns": {
+            "area": "san",
+            "san": {
+                "dns_names": [
+                    "server.example.com"
+                ]
+            },
+            "policy": {
+                "allowed": {
+                    "dns_names": [
+                        "server.example.com",
+                        "www.example.com",
+                        "client.example.com"
+                    ],
+                    "ip_addresses": [
+                        "10.10.1.15",
+                        "10.10.1.16"
+                    ]
+                }
+            },
+            "expected": true
+        },
+        "san_valid_multiple_dns": {
+            "area": "san",
+            "san": {
+                "dns_names": [
+                    "server.example.com",
+                    "www.example.com"
+                ]
+            },
+            "policy": {
+                "allowed": {
+                    "dns_names": [
+                        "server.example.com",
+                        "www.example.com",
+                        "client.example.com"
+                    ],
+                    "ip_addresses": [
+                        "10.10.1.15",
+                        "10.10.1.16"
+                    ]
+                }
+            },
+            "expected": true
+        },
+        "san_reject_unlisted_dns": {
+            "area": "san",
+            "san": {
+                "dns_names": [
+                    "attacker.example.org"
+                ]
+            },
+            "policy": {
+                "allowed": {
+                    "dns_names": [
+                        "server.example.com",
+                        "www.example.com",
+                        "client.example.com"
+                    ],
+                    "ip_addresses": [
+                        "10.10.1.15",
+                        "10.10.1.16"
+                    ]
+                }
+            },
+            "expected": false
+        },
+        "san_wildcard_dns": {
+            "area": "san",
+            "san": {
+                "dns_names": [
+                    "*.example.com"
+                ]
+            },
+            "policy": {
+                "allowed": {
+                    "dns_names": [
+                        "server.example.com",
+                        "www.example.com",
+                        "client.example.com"
+                    ],
+                    "ip_addresses": [
+                        "10.10.1.15",
+                        "10.10.1.16"
+                    ]
+                }
+            },
+            "expected": false
+        },
+        "subject_valid_all_required": {
+            "area": "subject",
+            "subject": {
+                "C": "PL",
+                "ST": "Malopolskie",
+                "L": "Krakow",
+                "O": "PKI LAB",
+                "CN": "server.example.com"
+            },
+            "policy": {
+                "subject": {
+                    "C": {"required": true, "allowed": ["PL"]},
+                    "ST": {"required": false},
+                    "L": {"required": false},
+                    "O": {"required": true, "allowed": ["PKI LAB"]},
+                    "OU": {"required": false, "allowed": ["IT", "Security"]},
+                    "CN": {"required": true}
+                }
+            },
+            "expected": {
+                "C": ["PL"],
+                "ST": ["Malopolskie"],
+                "L": ["Krakow"],
+                "O": ["PKI LAB"],
+                "CN": ["server.example.com"]
+            }
+        },
+        "subject_reject_country": {
+            "area": "subject",
+            "subject": {
+                "C": "DE",
+                "ST": "Malopolskie",
+                "L": "Krakow",
+                "O": "PKI LAB",
+                "CN": "server.example.com"
+            },
+            "policy": {
+                "subject": {
+                    "C": {"required": true, "allowed": ["PL"]},
+                    "ST": {"required": false},
+                    "L": {"required": false},
+                    "O": {"required": true, "allowed": ["PKI LAB"]},
+                    "OU": {"required": false, "allowed": ["IT", "Security"]},
+                    "CN": {"required": true}
+                }
+            },
+            "expected": null
+        },
+        "subject_missing_required_cn": {
+            "area": "subject",
+            "subject": {
+                "C": "PL",
+                "ST": "Malopolskie",
+                "L": "Krakow",
+                "O": "PKI LAB"
+            },
+            "policy": {
+                "subject": {
+                    "C": {"required": true, "allowed": ["PL"]},
+                    "ST": {"required": false},
+                    "L": {"required": false},
+                    "O": {"required": true, "allowed": ["PKI LAB"]},
+                    "OU": {"required": false, "allowed": ["IT", "Security"]},
+                    "CN": {"required": true}
+                }
+            },
+            "expected": null
+        },
+        "subject_optional_ou_present": {
+            "area": "subject",
+            "subject": {
+                "C": "PL",
+                "ST": "Malopolskie",
+                "L": "Krakow",
+                "O": "PKI LAB",
+                "CN": "server.example.com",
+                "OU": "IT"
+            },
+            "policy": {
+                "subject": {
+                    "C": {"required": true, "allowed": ["PL"]},
+                    "ST": {"required": false},
+                    "L": {"required": false},
+                    "O": {"required": true, "allowed": ["PKI LAB"]},
+                    "OU": {"required": false, "allowed": ["IT", "Security"]},
+                    "CN": {"required": true}
+                }
+            },
+            "expected": {
+                "C": ["PL"],
+                "ST": ["Malopolskie"],
+                "L": ["Krakow"],
+                "O": ["PKI LAB"],
+                "CN": ["server.example.com"],
+                "OU": ["IT"]
+            }
+        },
+        "subject_reject_unlisted_ou": {
+            "area": "subject",
+            "subject": {
+                "C": "PL",
+                "ST": "Malopolskie",
+                "L": "Krakow",
+                "O": "PKI LAB",
+                "CN": "server.example.com",
+                "OU": "Finance"
+            },
+            "policy": {
+                "subject": {
+                    "C": {"required": true, "allowed": ["PL"]},
+                    "ST": {"required": false},
+                    "L": {"required": false},
+                    "O": {"required": true, "allowed": ["PKI LAB"]},
+                    "OU": {"required": false, "allowed": ["IT", "Security"]},
+                    "CN": {"required": true}
+                }
+            },
+            "expected": null
+        },
+        "process_extensions_all_supported": {
+            "area": "process_extensions",
+            "subject": {
+                "C": "PL",
+                "O": "PKI Lab",
+                "OU": "Intermediate Certification Authority",
+                "CN": "Test Intermediate CA"
+            },
+            "extensions": {
+                "basic_constraints": {
+                    "ca": true,
+                    "path_length": 0,
+                    "critical": true
+                },
+                "key_usage": {
+                    "digital_signature": false,
+                    "content_commitment": false,
+                    "key_encipherment": false,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": true,
+                    "crl_sign": true,
+                    "encipher_only": false,
+                    "decipher_only": false,
+                    "critical": true
+                },
+                "extended_key_usage": {
+                    "values": ["server_auth"],
+                    "critical": false
+                },
+                "san": {
+                    "dns_names": ["intermediate.pkilab.local"],
+                    "critical": false
+                }
+            },
+            "policy": {
+                "basic_constraints": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "ca": true,
+                        "max_path_length": 0
+                    }
+                },
+                "key_usage": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "digital_signature": false,
+                        "content_commitment": false,
+                        "key_encipherment": false,
+                        "data_encipherment": false,
+                        "key_agreement": false,
+                        "key_cert_sign": true,
+                        "crl_sign": true,
+                        "encipher_only": false,
+                        "decipher_only": false
+                    }
+                },
+                "extended_key_usage": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": ["server_auth"]
+                },
+                "san": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "dns_names": ["intermediate.pkilab.local"],
+                        "ip_addresses": []
+                    }
+                }
+            },
+            "expected": [
+                "basic_constraints",
+                "key_usage",
+                "extended_key_usage",
+                "san"
+            ]
+        },
+    
+        "process_extensions_disabled_san": {
+            "area": "process_extensions",
+            "subject": {
+                "C": "PL",
+                "O": "PKI Lab",
+                "OU": "Intermediate Certification Authority",
+                "CN": "Test Intermediate CA"
+            },
+            "extensions": {
+                "basic_constraints": {
+                    "ca": true,
+                    "path_length": 0,
+                    "critical": true
+                },
+                "key_usage": {
+                    "digital_signature": false,
+                    "content_commitment": false,
+                    "key_encipherment": false,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": true,
+                    "crl_sign": true,
+                    "encipher_only": false,
+                    "decipher_only": false,
+                    "critical": true
+                },
+                "san": {
+                    "dns_names": ["intermediate.pkilab.local"],
+                    "critical": false
+                }
+            },
+            "policy": {
+                "basic_constraints": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "ca": true,
+                        "max_path_length": 0
+                    }
+                },
+                "key_usage": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "digital_signature": false,
+                        "content_commitment": false,
+                        "key_encipherment": false,
+                        "data_encipherment": false,
+                        "key_agreement": false,
+                        "key_cert_sign": true,
+                        "crl_sign": true,
+                        "encipher_only": false,
+                        "decipher_only": false
+                    }
+                },
+                "extended_key_usage": {
+                    "enabled": false,
+                    "required": false,
+                    "allowed": []
+                },
+                "san": {
+                    "enabled": false,
+                    "required": false,
+                    "allowed": {
+                        "dns_names": ["intermediate.pkilab.local"],
+                        "ip_addresses": []
+                    }
+                }
+            },
+            "expected": null,
+            "expected_error": "Extension not allowed: san"
+        },
+    
+        "process_extensions_missing_required_san": {
+            "area": "process_extensions",
+            "subject": {
+                "C": "PL",
+                "O": "PKI Lab",
+                "OU": "Intermediate Certification Authority",
+                "CN": "Test Intermediate CA"
+            },
+            "extensions": {
+                "basic_constraints": {
+                    "ca": true,
+                    "path_length": 0,
+                    "critical": true
+                },
+                "key_usage": {
+                    "digital_signature": false,
+                    "content_commitment": false,
+                    "key_encipherment": false,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": true,
+                    "crl_sign": true,
+                    "encipher_only": false,
+                    "decipher_only": false,
+                    "critical": true
+                }
+            },
+            "policy": {
+                "basic_constraints": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "ca": true,
+                        "max_path_length": 0
+                    }
+                },
+                "key_usage": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "digital_signature": false,
+                        "content_commitment": false,
+                        "key_encipherment": false,
+                        "data_encipherment": false,
+                        "key_agreement": false,
+                        "key_cert_sign": true,
+                        "crl_sign": true,
+                        "encipher_only": false,
+                        "decipher_only": false
+                    }
+                },
+                "extended_key_usage": {
+                    "enabled": false,
+                    "required": false,
+                    "allowed": []
+                },
+                "san": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "dns_names": ["intermediate.pkilab.local"],
+                        "ip_addresses": []
+                    }
+                }
+            },
+            "expected": null,
+            "expected_error": "Missing required extension: san"
+        },
+        "integration_valid_server": {
+            "area": "certificate_request",
+            "subject": {
+                "C": "PL",
+                "O": "PKI LAB",
+                "CN": "server.example.com"
+            },
+            "extensions": {
+                "basic_constraints": {
+                    "ca": false,
+                    "path_length": null,
+                    "critical": true
+                },
+                "key_usage": {
+                    "digital_signature": true,
+                    "content_commitment": false,
+                    "key_encipherment": true,
+                    "data_encipherment": false,
+                    "key_agreement": false,
+                    "key_cert_sign": false,
+                    "crl_sign": false,
+                    "encipher_only": false,
+                    "decipher_only": false,
+                    "critical": true
+                },
+                "extended_key_usage": {
+                    "values": ["server_auth"],
+                    "critical": false
+                },
+                "san": {
+                    "dns_names": ["server.example.com"],
+                    "critical": false
+                }
+            },
+            "policy": {
+                "subject": {
+                    "C": {
+                        "required": true,
+                        "allowed": ["PL"]
+                    },
+                    "O": {
+                        "required": true,
+                        "allowed": ["PKI LAB"]
+                    },
+                    "CN": {
+                        "required": true
+                    }
+                },
+                "extensions": {
+                    "basic_constraints": {
+                    "enabled": true,
+                    "required": true,
+                    "allowed": {
+                        "ca": false,
+                        "max_path_length": null
+                    }
+                    },
+                    "key_usage": {
+                        "enabled": true,
+                        "required": true,
+                        "allowed": {
+                            "digital_signature": true,
+                            "content_commitment": false,
+                            "key_encipherment": true,
+                            "data_encipherment": false,
+                            "key_agreement": false,
+                            "key_cert_sign": false,
+                            "crl_sign": false,
+                            "encipher_only": false,
+                            "decipher_only": false
+                        }
+                    },
+                    "extended_key_usage": {
+                        "enabled": true,
+                        "required": true,
+                        "allowed": ["server_auth"]
+                    },
+                    "san": {
+                        "enabled": true,
+                        "required": true,
+                        "allowed": {
+                            "dns_names": ["server.example.com"],
+                            "ip_addresses": []
+                        }
+                    }
+                }
+            },
+            "expected": "valid"
+        }
+    }
+}
